@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>dev login</title>
+<body style="font:14px sans-serif;padding:2rem">
+<p id="s">signing in…</p>
+<script>
+  const API = "http://localhost:8010";
+  const cookie = (n) => (document.cookie.match(new RegExp("(^|;\\s*)" + n + "=([^;]*)")) || [])[2];
+  (async () => {
+    await fetch(API + "/sanctum/csrf-cookie", { credentials: "include" });
+    const r = await fetch(API + "/api/auth/login", {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        "X-XSRF-TOKEN": decodeURIComponent(cookie("XSRF-TOKEN") || ""),
+      },
+      body: JSON.stringify({ email: "demo@example.com", password: "password" }),
+    });
+    document.getElementById("s").textContent = r.ok ? "ok" : "failed " + r.status;
+  })();
+</script>
+</body>
