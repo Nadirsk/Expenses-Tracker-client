@@ -119,7 +119,10 @@ function readCookie(name: string): string | null {
 }
 
 function buildUrl(path: string, query?: Record<string, QueryValue>): string {
-  const url = new URL(`${API_BASE_URL}/api${path.startsWith("/") ? path : `/${path}`}`);
+  // API_BASE_URL is "" in production so requests stay same-origin (proxied by
+  // next.config.ts rewrites) and cookies remain first-party.
+  const base = typeof window !== "undefined" ? window.location.origin : undefined;
+  const url = new URL(`${API_BASE_URL}/api${path.startsWith("/") ? path : `/${path}`}`, base);
 
   if (query) {
     for (const [key, value] of Object.entries(query)) {
