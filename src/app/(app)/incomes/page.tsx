@@ -75,7 +75,7 @@ export default function IncomesPage() {
     <div className="space-y-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-ink">Income</h1>
+          <h1 className="text-3xl font-semibold text-ink">Income</h1>
           <p className="mt-0.5 text-sm text-ink-muted">{formatMonthLabel(month)}</p>
         </div>
         <Button
@@ -95,9 +95,9 @@ export default function IncomesPage() {
           <p className="text-xs text-ink-muted">
             {hasFilters ? "Filtered total" : "Total this month"}
           </p>
-          <p className="tabular text-2xl font-semibold text-positive">
+          <div className="figure text-3xl font-semibold text-positive">
             {isLoading ? <Skeleton className="h-7 w-28" /> : formatMoney(meta?.total_amount ?? 0)}
-          </p>
+          </div>
         </div>
         <p className="text-sm text-ink-muted">
           {meta?.total ?? 0} entr{(meta?.total ?? 0) === 1 ? "y" : "ies"}
@@ -105,7 +105,7 @@ export default function IncomesPage() {
       </Card>
 
       <Card className="p-4">
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-2 gap-3">
           <Select
             label="Income type"
             value={type}

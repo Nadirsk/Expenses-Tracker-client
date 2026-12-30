@@ -37,7 +37,7 @@ export default function ReportsPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-ink">Reports</h1>
+          <h1 className="text-3xl font-semibold text-ink">Reports</h1>
           <p className="mt-0.5 text-sm text-ink-muted">
             Every figure here comes from the same calculations as your dashboard.
           </p>
@@ -264,7 +264,32 @@ function YearlyReport({ year }: { year: number }) {
             ) : (data?.categories ?? []).length === 0 ? (
               <EmptyState compact title="No spending recorded" />
             ) : (
-              <div className="overflow-x-auto">
+              <>
+              <ul className="mt-2 divide-y divide-border border-t border-border sm:hidden">
+                {data?.categories.map((row) => (
+                  <li key={row.id} className="flex items-center gap-3 px-5 py-3">
+                    <span aria-hidden="true" className="text-lg">
+                      {row.icon}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-ink">{row.name}</p>
+                      <p className="text-xs text-ink-muted">
+                        {formatPercent(row.share)} · {row.active_months} active months
+                      </p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <p className="figure text-base font-semibold text-ink">
+                        {formatMoney(row.total)}
+                      </p>
+                      <p className="text-xs text-ink-muted">
+                        {formatMoney(row.average_per_active_month)} / month
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="hidden overflow-x-auto sm:block">
                 <table className="w-full min-w-[32rem] text-sm">
                   <thead>
                     <tr className="border-y border-border text-left text-xs text-ink-muted">
@@ -301,6 +326,7 @@ function YearlyReport({ year }: { year: number }) {
                   </tbody>
                 </table>
               </div>
+              </>
             )}
           </Card>
         </>

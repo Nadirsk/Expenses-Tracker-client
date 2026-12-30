@@ -17,6 +17,8 @@ export interface TransactionListMeta {
   from: number | null;
   to: number | null;
   total_amount: number;
+  /** Planned bills in the filtered set that are not paid yet. */
+  unpaid_amount?: number;
 }
 
 /**
@@ -94,6 +96,8 @@ export interface ExpenseFilters {
   month?: MonthKey;
   category_id?: number | "";
   payment_method?: PaymentMethod | "";
+  /** "1" = paid only, "0" = not paid yet, "" = all. */
+  paid?: "0" | "1" | "";
   q?: string;
   sort?: SortKey;
   page?: number;
@@ -106,6 +110,8 @@ export interface ExpensePayload {
   expense_date: string;
   payment_method: PaymentMethod;
   note?: string | null;
+  is_unexpected?: boolean;
+  is_paid?: boolean;
 }
 
 export function useExpenses(filters: ExpenseFilters) {

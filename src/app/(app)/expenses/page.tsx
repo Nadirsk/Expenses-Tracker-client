@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Pencil, Plus, Receipt, Search, Trash2, X } from "lucide-react";
+import { Check, Pencil, Plus, Receipt, Search, Trash2, X } from "lucide-react";
+import { Badge } from "@/components/ui/Badge";
+import { cn } from "@/lib/cn";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/Field";
@@ -13,6 +15,7 @@ import { useCategories } from "@/hooks/useCategories";
 import {
   useDeleteExpense,
   useExpenses,
+  useUpdateExpense,
   type SortKey,
   type TransactionListMeta,
 } from "@/hooks/useTransactions";
@@ -36,11 +39,13 @@ export default function ExpensesPage() {
 
   const [categoryId, setCategoryId] = useState<number | "">("");
   const [method, setMethod] = useState<PaymentMethod | "">("");
+  const [paid, setPaid] = useState<"0" | "1" | "">("");
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [sort, setSort] = useState<SortKey>("-date");
   const [page, setPage] = useState(1);
 
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Expense | null>(null);
   const [pendingDelete, setPendingDelete] = useState<Expense | null>(null);
@@ -54,23 +59,51 @@ export default function ExpensesPage() {
   // Any filter change invalidates the current page number.
   useEffect(() => {
     setPage(1);
-  }, [month, categoryId, method, debouncedSearch, sort]);
+  }, [month, categoryId, method, paid, debouncedSearch, sort]);
 
   const { data: categories = [] } = useCategories({ status: "all" });
   const { data, isLoading, isError, isPlaceholderData, refetch } = useExpenses({
     month,
     category_id: categoryId,
     payment_method: method,
+    paid,
     q: debouncedSearch,
     sort,
     page,
   });
 
   const deleteExpense = useDeleteExpense();
+  const updateExpense = useUpdateExpense();
+
+  const markPaid = async (expense: Expense) => {
+    try {
+      await updateExpense.mutateAsync({ id: expense.id, is_paid: true });
+      toast.success(`${expense.category.name} paid mark ho gaya.`);
+    } catch (error) {
+      toast.error(error instanceof ApiError ? error.message : "Could not mark as paid.");
+    }
+  };
 
   const meta = data?.meta as TransactionListMeta | undefined;
-  const expenses = data?.items ?? [];
-  const hasFilters = categoryId !== "" || method !== "" || debouncedSearch !== "";
+  const expenses = useMemo(() => data?.items ?? [], [data?.items]);
+  const hasFilters =
+    categoryId !== "" || method !== "" || paid !== "" || debouncedSearch !== "";
+
+  // Group by day so a month reads as a diary rather than a spreadsheet.
+  const groups = useMemo(() => {
+    const byDate = new Map<string, { date: string; total: number; items: Expense[] }>();
+    for (const expense of expenses) {
+      const group = byDate.get(expense.expense_date) ?? {
+        date: expense.expense_date,
+        total: 0,
+        items: [],
+      };
+      group.total += expense.amount;
+      group.items.push(expense);
+      byDate.set(expense.expense_date, group);
+    }
+    return Array.from(byDate.values());
+  }, [expenses]);
 
   const categoryOptions = useMemo(
     () => [
@@ -86,6 +119,7 @@ export default function ExpensesPage() {
   const clearFilters = () => {
     setCategoryId("");
     setMethod("");
+    setPaid("");
     setSearch("");
   };
 
@@ -105,7 +139,7 @@ export default function ExpensesPage() {
     <div className="space-y-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-ink">Expenses</h1>
+          <h1 className="text-3xl font-semibold text-ink">Expenses</h1>
           <p className="mt-0.5 text-sm text-ink-muted">{formatMonthLabel(month)}</p>
         </div>
         <Button
@@ -113,7 +147,7 @@ export default function ExpensesPage() {
             setEditing(null);
             setFormOpen(true);
           }}
-          className="shrink-0"
+          className="shrink-0 max-sm:hidden"
         >
           <Plus className="size-4" aria-hidden="true" />
           <span className="hidden sm:inline">Add expense</span>
@@ -126,17 +160,28 @@ export default function ExpensesPage() {
           <p className="text-xs text-ink-muted">
             {hasFilters ? "Filtered total" : "Total this month"}
           </p>
-          <p className="tabular text-2xl font-semibold text-ink">
+          <div className="figure text-3xl font-semibold text-ink">
             {isLoading ? <Skeleton className="h-7 w-28" /> : formatMoney(meta?.total_amount ?? 0)}
-          </p>
+          </div>
         </div>
-        <p className="text-sm text-ink-muted">
+        <p className="text-right text-sm text-ink-muted">
           {meta?.total ?? 0} transaction{(meta?.total ?? 0) === 1 ? "" : "s"}
+          {(meta?.unpaid_amount ?? 0) > 0 && (
+            <span className="block font-medium text-warning-ink">
+              {formatMoney(meta?.unpaid_amount ?? 0)} abhi baaki
+            </span>
+          )}
         </p>
       </Card>
 
       <Card className="p-4">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div
+          className={cn(
+            "grid grid-cols-2 gap-3 lg:grid-cols-4 [&>*:first-child]:col-span-2 lg:[&>*:first-child]:col-span-1",
+            // On phones only the search box shows until "More filters" is opened.
+            !filtersOpen && "max-sm:[&>*:not(:first-child)]:hidden",
+          )}
+        >
           <Input
             label="Search notes"
             value={search}
@@ -158,12 +203,31 @@ export default function ExpensesPage() {
             options={[{ value: "", label: "All methods" }, ...PAYMENT_METHODS]}
           />
           <Select
+            label="Status"
+            value={paid}
+            onChange={(event) => setPaid(event.target.value as "0" | "1" | "")}
+            options={[
+              { value: "", label: "All" },
+              { value: "1", label: "Paid" },
+              { value: "0", label: "Not paid yet" },
+            ]}
+          />
+          <Select
             label="Sort by"
             value={sort}
             onChange={(event) => setSort(event.target.value as SortKey)}
             options={SORT_OPTIONS}
           />
         </div>
+
+        <button
+          type="button"
+          onClick={() => setFiltersOpen((open) => !open)}
+          aria-expanded={filtersOpen}
+          className="mt-3 text-sm font-medium text-brand sm:hidden"
+        >
+          {filtersOpen ? "Filters chhupao" : "Aur filters"}
+        </button>
 
         {hasFilters && (
           <div className="mt-3 flex items-center gap-2 border-t border-border pt-3">
@@ -218,128 +282,29 @@ export default function ExpensesPage() {
                 isPlaceholderData ? "opacity-60 transition-opacity" : "transition-opacity"
               }
             >
-              {/* Desktop table */}
-              <table className="hidden w-full sm:table">
-                <thead>
-                  <tr className="border-b border-border text-left text-xs text-ink-muted">
-                    <th scope="col" className="px-5 py-2.5 font-medium">Category</th>
-                    <th scope="col" className="px-3 py-2.5 font-medium">Note</th>
-                    <th scope="col" className="px-3 py-2.5 font-medium">Date</th>
-                    <th scope="col" className="px-3 py-2.5 font-medium">Method</th>
-                    <th scope="col" className="px-3 py-2.5 text-right font-medium">Amount</th>
-                    <th scope="col" className="px-5 py-2.5">
-                      <span className="sr-only">Actions</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {expenses.map((expense) => (
-                    <tr key={expense.id} className="border-b border-border last:border-0">
-                      <td className="px-5 py-3">
-                        <span className="flex items-center gap-2">
-                          <span
-                            aria-hidden="true"
-                            className="flex size-7 items-center justify-center rounded-lg text-sm"
-                            style={{ backgroundColor: `${expense.category.color}1a` }}
-                          >
-                            {expense.category.icon}
-                          </span>
-                          <span className="text-sm font-medium text-ink">
-                            {expense.category.name}
-                          </span>
-                        </span>
-                      </td>
-                      <td className="px-3 py-3 text-sm text-ink-muted">
-                        {truncate(expense.note, 40) || "—"}
-                      </td>
-                      <td className="px-3 py-3 text-sm whitespace-nowrap text-ink-muted">
-                        {formatDate(expense.expense_date)}
-                      </td>
-                      <td className="px-3 py-3 text-sm text-ink-muted">
-                        {expense.payment_method_label}
-                      </td>
-                      <td className="tabular px-3 py-3 text-right text-sm font-semibold text-ink">
-                        {formatMoney(expense.amount)}
-                      </td>
-                      <td className="px-5 py-3">
-                        <div className="flex items-center justify-end gap-1">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => {
-                              setEditing(expense);
-                              setFormOpen(true);
-                            }}
-                            aria-label={`Edit ${expense.category.name} expense of ${formatMoney(expense.amount)}`}
-                          >
-                            <Pencil className="size-3.5" aria-hidden="true" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => setPendingDelete(expense)}
-                            aria-label={`Delete ${expense.category.name} expense of ${formatMoney(expense.amount)}`}
-                            className="text-negative hover:bg-negative-soft"
-                          >
-                            <Trash2 className="size-3.5" aria-hidden="true" />
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-
-              {/* Mobile cards */}
-              <ul className="divide-y divide-border sm:hidden">
-                {expenses.map((expense) => (
-                  <li key={expense.id} className="flex items-center gap-3 px-4 py-3">
-                    <span
-                      aria-hidden="true"
-                      className="flex size-9 shrink-0 items-center justify-center rounded-lg text-base"
-                      style={{ backgroundColor: `${expense.category.color}1a` }}
-                    >
-                      {expense.category.icon}
-                    </span>
-
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-ink">
-                        {expense.category.name}
-                      </p>
-                      <p className="truncate text-xs text-ink-muted">
-                        {formatDate(expense.expense_date)} · {expense.payment_method_label}
-                        {expense.note ? ` · ${truncate(expense.note, 22)}` : ""}
-                      </p>
-                    </div>
-
-                    <div className="flex shrink-0 items-center gap-1">
-                      <span className="tabular text-sm font-semibold text-ink">
-                        {formatMoney(expense.amount)}
-                      </span>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => {
+              {groups.map((group) => (
+                <section key={group.date}>
+                  <div className="flex items-baseline justify-between border-y border-border bg-surface-muted px-4 py-2 first:border-t-0 sm:px-5">
+                    <h3 className="text-sm font-semibold text-ink">{formatDate(group.date)}</h3>
+                    <span className="figure text-sm text-ink-muted">{formatMoney(group.total)}</span>
+                  </div>
+                  <ul className="divide-y divide-border">
+                    {group.items.map((expense) => (
+                      <ExpenseRow
+                        key={expense.id}
+                        expense={expense}
+                        busy={updateExpense.isPending}
+                        onMarkPaid={() => void markPaid(expense)}
+                        onEdit={() => {
                           setEditing(expense);
                           setFormOpen(true);
                         }}
-                        aria-label={`Edit ${expense.category.name} expense`}
-                      >
-                        <Pencil className="size-3.5" aria-hidden="true" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => setPendingDelete(expense)}
-                        aria-label={`Delete ${expense.category.name} expense`}
-                        className="text-negative"
-                      >
-                        <Trash2 className="size-3.5" aria-hidden="true" />
-                      </Button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+                        onDelete={() => setPendingDelete(expense)}
+                      />
+                    ))}
+                  </ul>
+                </section>
+              ))}
             </div>
 
             {meta && (
@@ -381,5 +346,87 @@ export default function ExpensesPage() {
         onCancel={() => setPendingDelete(null)}
       />
     </div>
+  );
+}
+
+function ExpenseRow({
+  expense,
+  busy,
+  onMarkPaid,
+  onEdit,
+  onDelete,
+}: {
+  expense: Expense;
+  busy: boolean;
+  onMarkPaid: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  return (
+    <li
+      className={cn(
+        "flex items-center gap-3 px-4 py-3 sm:px-5",
+        !expense.is_paid && "bg-warning-soft/50",
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className="flex size-10 shrink-0 items-center justify-center rounded-xl text-lg"
+        style={{ backgroundColor: `${expense.category.color}1f` }}
+      >
+        {expense.category.icon}
+      </span>
+
+      <div className="min-w-0 flex-1">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-ink">
+          {expense.category.name}
+          {!expense.is_paid && <Badge tone="warning">Not paid</Badge>}
+          {expense.is_unexpected && <Badge tone="info">Unexpected</Badge>}
+          {expense.is_wasteful && <Badge tone="negative">Fizool</Badge>}
+        </p>
+        <p className="truncate text-xs text-ink-muted">
+          {expense.payment_method_label}
+          {expense.note ? ` · ${truncate(expense.note, 48)}` : ""}
+        </p>
+      </div>
+
+      <div className="flex shrink-0 flex-col items-end sm:flex-row sm:items-center sm:gap-2">
+      <span className="figure text-base font-semibold text-ink">
+        {formatMoney(expense.amount)}
+      </span>
+
+      <div className="-mr-2 flex items-center sm:mr-0">
+        {!expense.is_paid && (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onMarkPaid}
+            disabled={busy}
+            aria-label={`Mark ${expense.category.name} as paid`}
+            className="text-positive hover:bg-positive-soft"
+          >
+            <Check className="size-4" aria-hidden="true" />
+          </Button>
+        )}
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onEdit}
+          aria-label={`Edit ${expense.category.name} expense of ${formatMoney(expense.amount)}`}
+        >
+          <Pencil className="size-3.5" aria-hidden="true" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onDelete}
+          aria-label={`Delete ${expense.category.name} expense of ${formatMoney(expense.amount)}`}
+          className="text-negative hover:bg-negative-soft"
+        >
+          <Trash2 className="size-3.5" aria-hidden="true" />
+        </Button>
+      </div>
+      </div>
+    </li>
   );
 }

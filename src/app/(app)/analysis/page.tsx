@@ -33,7 +33,7 @@ export default function AnalysisPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-semibold text-ink">Monthly analysis</h1>
+        <h1 className="text-3xl font-semibold text-ink">Monthly analysis</h1>
         <p className="mt-0.5 text-sm text-ink-muted">
           A closer look at {formatMonthLabel(month)}.
         </p>

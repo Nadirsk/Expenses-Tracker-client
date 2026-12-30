@@ -37,6 +37,7 @@ export function CategoryForm({ open, onClose, category }: CategoryFormProps) {
   const [name, setName] = useState("");
   const [icon, setIcon] = useState(ICON_CHOICES[14]);
   const [color, setColor] = useState(COLOR_CHOICES[0]);
+  const [spendingType, setSpendingType] = useState<"need" | "want">("need");
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   // Reset whenever the dialog opens so a previous edit never bleeds through.
@@ -45,6 +46,7 @@ export function CategoryForm({ open, onClose, category }: CategoryFormProps) {
     setName(category?.name ?? "");
     setIcon(category?.icon ?? ICON_CHOICES[14]);
     setColor(category?.color ?? COLOR_CHOICES[0]);
+    setSpendingType(category?.spending_type ?? "need");
     setErrors({});
   }, [open, category]);
 
@@ -54,7 +56,7 @@ export function CategoryForm({ open, onClose, category }: CategoryFormProps) {
     event.preventDefault();
     setErrors({});
 
-    const payload = { name: name.trim(), icon, color };
+    const payload = { name: name.trim(), icon, color, spending_type: spendingType };
 
     try {
       if (category) {
@@ -117,6 +119,34 @@ export function CategoryForm({ open, onClose, category }: CategoryFormProps) {
             className="flex-1"
           />
         </div>
+
+        <fieldset>
+          <legend className="mb-2 text-sm font-medium text-ink">Ye kharcha kaisa hai?</legend>
+          <div className="grid grid-cols-2 gap-2">
+            {(
+              [
+                { value: "need", label: "Zaroori (Need)", hint: "Rent, bijli, grocery, dawai" },
+                { value: "want", label: "Shauk (Want)", hint: "Bahar khana, shopping, movie" },
+              ] as const
+            ).map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => setSpendingType(option.value)}
+                aria-pressed={spendingType === option.value}
+                className={cn(
+                  "rounded-lg border px-3 py-2 text-left transition-colors",
+                  spendingType === option.value
+                    ? "border-brand bg-brand-soft"
+                    : "border-border hover:bg-surface-muted",
+                )}
+              >
+                <span className="block text-sm font-medium text-ink">{option.label}</span>
+                <span className="block text-xs text-ink-muted">{option.hint}</span>
+              </button>
+            ))}
+          </div>
+        </fieldset>
 
         <fieldset>
           <legend className="mb-2 text-sm font-medium text-ink">Icon</legend>

@@ -4,7 +4,7 @@ import { forwardRef, type ButtonHTMLAttributes } from "react";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger" | "subtle";
+type Variant = "primary" | "accent" | "secondary" | "ghost" | "danger" | "subtle";
 type Size = "sm" | "md" | "lg" | "icon";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -14,7 +14,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-brand text-white hover:bg-brand-hover shadow-sm",
+  primary: "bg-brand text-white hover:bg-brand-hover",
+  accent: "bg-marigold text-marigold-ink hover:bg-marigold-hover font-semibold",
   secondary:
     "bg-surface text-ink border border-border hover:bg-surface-muted hover:border-border-strong",
   ghost: "text-ink-muted hover:bg-surface-muted hover:text-ink",

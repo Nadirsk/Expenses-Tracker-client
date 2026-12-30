@@ -2,6 +2,7 @@ import {
   ArrowLeftRight,
   FileBarChart,
   LayoutDashboard,
+  Lightbulb,
   PiggyBank,
   Receipt,
   Tags,
@@ -28,6 +29,7 @@ export const NAV_ITEMS: NavItem[] = [
   },
   { href: "/expenses", label: "Expenses", shortLabel: "Expenses", icon: Receipt, primary: true },
   { href: "/incomes", label: "Income", shortLabel: "Income", icon: PiggyBank, primary: true },
+  { href: "/planning", label: "Planning", shortLabel: "Plan", icon: Lightbulb, primary: true },
   { href: "/analysis", label: "Analysis", shortLabel: "Analysis", icon: TrendingUp, primary: false },
   {
     href: "/comparison",
@@ -41,7 +43,14 @@ export const NAV_ITEMS: NavItem[] = [
     label: "Reports",
     shortLabel: "Reports",
     icon: FileBarChart,
-    primary: true,
+    primary: false,
   },
   { href: "/categories", label: "Categories", shortLabel: "Categories", icon: Tags, primary: false },
+];
+
+/** Sidebar sections. Items are looked up from NAV_ITEMS by href. */
+export const NAV_GROUPS: { label: string; hrefs: string[] }[] = [
+  { label: "Rozana", hrefs: ["/dashboard", "/expenses", "/incomes"] },
+  { label: "Bachat", hrefs: ["/planning", "/analysis", "/comparison"] },
+  { label: "Manage", hrefs: ["/reports", "/categories"] },
 ];

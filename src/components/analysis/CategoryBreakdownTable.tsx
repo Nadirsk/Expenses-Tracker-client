@@ -28,7 +28,45 @@ export function CategoryBreakdownTable({ categories, loading = false }: Props) {
       ) : rows.length === 0 ? (
         <EmptyState compact title="No spending this month" />
       ) : (
-        <div className="overflow-x-auto">
+        <>
+        <ul className="mt-2 divide-y divide-border border-t border-border sm:hidden">
+          {rows.map((row) => (
+            <li key={row.id} className="flex items-center gap-3 px-5 py-3">
+              <span
+                aria-hidden="true"
+                className="flex size-9 shrink-0 items-center justify-center rounded-lg text-base"
+                style={{ backgroundColor: `${row.color}1a` }}
+              >
+                {row.icon}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium text-ink">{row.name}</p>
+                <p className="text-xs text-ink-muted">
+                  {formatPercent(row.share)} of spending · {row.transactions} entries
+                </p>
+              </div>
+              <div className="shrink-0 text-right">
+                <p className="figure text-base font-semibold text-ink">{formatMoney(row.total)}</p>
+                {row.previous_total === null ? (
+                  <Badge tone="info">New</Badge>
+                ) : row.delta === 0 ? (
+                  <p className="text-xs text-ink-subtle">No change</p>
+                ) : (
+                  <p
+                    className={cn(
+                      "tabular text-xs font-medium",
+                      (row.delta ?? 0) > 0 ? "text-negative" : "text-positive",
+                    )}
+                  >
+                    {formatMoneyDelta(row.delta)}
+                  </p>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <div className="hidden overflow-x-auto sm:block">
           <table className="w-full min-w-[32rem] text-sm">
             <thead>
               <tr className="border-y border-border text-left text-xs text-ink-muted">
@@ -97,6 +135,7 @@ export function CategoryBreakdownTable({ categories, loading = false }: Props) {
             </tbody>
           </table>
         </div>
+        </>
       )}
     </Card>
   );

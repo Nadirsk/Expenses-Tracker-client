@@ -46,6 +46,9 @@ export function ExpenseForm({ open, onClose, expense, defaultDate }: ExpenseForm
   const [date, setDate] = useState(todayISO());
   const [method, setMethod] = useState<PaymentMethod>("cash");
   const [note, setNote] = useState("");
+  const [isUnexpected, setIsUnexpected] = useState(false);
+  const [isPaid, setIsPaid] = useState(true);
+  const [isWasteful, setIsWasteful] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -57,6 +60,9 @@ export function ExpenseForm({ open, onClose, expense, defaultDate }: ExpenseForm
       setDate(expense.expense_date);
       setMethod(expense.payment_method);
       setNote(expense.note ?? "");
+      setIsUnexpected(expense.is_unexpected);
+      setIsPaid(expense.is_paid);
+      setIsWasteful(expense.is_wasteful);
     } else {
       setCategoryId(null);
       setAmount("");
@@ -70,6 +76,9 @@ export function ExpenseForm({ open, onClose, expense, defaultDate }: ExpenseForm
           : "cash",
       );
       setNote("");
+      setIsUnexpected(false);
+      setIsPaid(true);
+      setIsWasteful(false);
     }
     setErrors({});
   }, [open, expense, defaultDate]);
@@ -102,6 +111,9 @@ export function ExpenseForm({ open, onClose, expense, defaultDate }: ExpenseForm
       expense_date: date,
       payment_method: method,
       note: note.trim() === "" ? null : note.trim(),
+      is_unexpected: isUnexpected,
+      is_paid: isPaid,
+      is_wasteful: isWasteful,
     };
 
     try {
@@ -144,6 +156,21 @@ export function ExpenseForm({ open, onClose, expense, defaultDate }: ExpenseForm
       }
     >
       <form id="expense-form" onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <Input
+          label="Amount"
+          type="number"
+          inputMode="decimal"
+          step="0.01"
+          min="0.01"
+          required
+          prefix={CURRENCY.symbol}
+          value={amount}
+          onChange={(event) => setAmount(event.target.value)}
+          error={errors.amount}
+          placeholder="0.00"
+          className="text-base font-medium"
+        />
+
         <fieldset>
           <legend className="mb-2 text-sm font-medium text-ink">
             Category <span className="text-negative">*</span>
@@ -193,22 +220,7 @@ export function ExpenseForm({ open, onClose, expense, defaultDate }: ExpenseForm
           )}
         </fieldset>
 
-        <Input
-          label="Amount"
-          type="number"
-          inputMode="decimal"
-          step="0.01"
-          min="0.01"
-          required
-          prefix={CURRENCY.symbol}
-          value={amount}
-          onChange={(event) => setAmount(event.target.value)}
-          error={errors.amount}
-          placeholder="0.00"
-          className="text-base font-medium"
-        />
-
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-2 gap-3">
           <Input
             label="Date"
             type="date"
@@ -238,6 +250,58 @@ export function ExpenseForm({ open, onClose, expense, defaultDate }: ExpenseForm
           placeholder="e.g. August light bill"
           className="min-h-16"
         />
+
+        <div className="space-y-3 rounded-lg border border-border p-3">
+          <label className="flex cursor-pointer items-start gap-2.5">
+            <input
+              type="checkbox"
+              checked={isPaid}
+              onChange={(event) => setIsPaid(event.target.checked)}
+              className="mt-0.5 size-4"
+            />
+            <span>
+              <span className="block text-sm font-medium text-ink">Paid ho gaya</span>
+              <span className="block text-xs text-ink-muted">
+                Fixed monthly bill pehle se add kar rahe ho to isko untick karo. Pay karne par
+                &quot;Mark paid&quot; dabao, tabhi ye kharche me gina jayega.
+              </span>
+            </span>
+          </label>
+
+          <label className="flex cursor-pointer items-start gap-2.5">
+            <input
+              type="checkbox"
+              checked={isUnexpected}
+              onChange={(event) => setIsUnexpected(event.target.checked)}
+              className="mt-0.5 size-4"
+            />
+            <span>
+              <span className="block text-sm font-medium text-ink">
+                Unexpected / repair kharcha
+              </span>
+              <span className="block text-xs text-ink-muted">
+                Washing machine, fridge repair jaisa achanak kharcha. Category budget me nahi
+                ginega.
+              </span>
+            </span>
+          </label>
+
+          <label className="flex cursor-pointer items-start gap-2.5">
+            <input
+              type="checkbox"
+              checked={isWasteful}
+              onChange={(event) => setIsWasteful(event.target.checked)}
+              className="mt-0.5 size-4"
+            />
+            <span>
+              <span className="block text-sm font-medium text-ink">Fizool tha / zaroorat nahi thi</span>
+              <span className="block text-xs text-ink-muted">
+                Baad me laga ki ye kharcha bekaar tha? Tick karo, app isko bachat ke mauke me
+                dikhayega.
+              </span>
+            </span>
+          </label>
+        </div>
       </form>
     </Modal>
   );

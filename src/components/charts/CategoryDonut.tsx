@@ -90,8 +90,8 @@ export function CategoryDonut({ categories, total, loading = false }: Props) {
         </table>
       }
     >
-      <div className="flex h-full flex-col items-center gap-2 sm:flex-row">
-        <div className="h-full min-h-[160px] w-full sm:w-1/2">
+      <div className="flex h-full items-center gap-3">
+        <div className="h-full min-h-[140px] w-2/5 shrink-0 sm:w-1/2">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie
@@ -120,7 +120,7 @@ export function CategoryDonut({ categories, total, loading = false }: Props) {
           labels collide. This doubles as the legend, so identity is carried by
           text as well as colour.
         */}
-        <ul className="w-full space-y-1.5 sm:w-1/2">
+        <ul className="min-w-0 flex-1 space-y-1.5">
           {slices.map((slice) => (
             <li key={slice.name} className="flex items-center gap-2 text-xs">
               <span

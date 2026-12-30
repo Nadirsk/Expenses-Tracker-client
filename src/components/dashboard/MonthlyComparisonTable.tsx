@@ -50,7 +50,42 @@ export function MonthlyComparisonTable({
           message="Record income and expenses across a couple of months to build a history."
         />
       ) : (
-        <div className="overflow-x-auto">
+        <>
+        <ul className="mt-2 divide-y divide-border border-t border-border sm:hidden">
+          {rows.map((row) => (
+            <li
+              key={row.month}
+              className={cn(
+                "flex items-center justify-between gap-3 px-5 py-3",
+                row.month === currentMonth && "bg-brand-soft/40",
+              )}
+            >
+              <div className="min-w-0">
+                <p className="flex flex-wrap items-center gap-1.5 text-sm font-medium text-ink">
+                  {formatMonthLabelShort(row.month)}
+                  {row.month === bestMonth && <Badge tone="positive">Best</Badge>}
+                  {row.month === worstMonth && <Badge tone="negative">Worst</Badge>}
+                </p>
+                <p className="mt-0.5 text-xs text-ink-muted">
+                  {formatMoney(row.income)} aaya · {formatMoney(row.expense)} gaya
+                </p>
+              </div>
+              <div className="shrink-0 text-right">
+                <p
+                  className={cn(
+                    "figure text-base font-semibold",
+                    row.savings < 0 ? "text-negative" : "text-ink",
+                  )}
+                >
+                  {formatMoney(row.savings)}
+                </p>
+                <p className="text-xs text-ink-muted">{formatPercent(row.savings_rate)} saved</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <div className="hidden overflow-x-auto sm:block">
           <table className="w-full min-w-[34rem] text-sm">
             <thead>
               <tr className="border-y border-border text-left text-xs text-ink-muted">
@@ -109,6 +144,7 @@ export function MonthlyComparisonTable({
             </tbody>
           </table>
         </div>
+        </>
       )}
     </Card>
   );

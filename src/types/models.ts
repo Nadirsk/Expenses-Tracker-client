@@ -8,12 +8,15 @@ export interface User {
 }
 
 export type CategoryStatus = "active" | "inactive";
+export type SpendingType = "need" | "want";
 
 export interface Category {
   id: number;
   name: string;
   icon: string;
   color: string;
+  /** need = zaroori, want = shauk/discretionary. Drives the 50/30/20 split. */
+  spending_type: SpendingType;
   status: CategoryStatus;
   is_default: boolean;
   /** Present only when the list is requested with `with_usage=1`. */
@@ -49,6 +52,12 @@ export interface Expense {
   expense_date: string;
   payment_method: PaymentMethod;
   payment_method_label: string;
+  /** One-off / irregular spend (repair, medical). Kept out of category budgets. */
+  is_unexpected: boolean;
+  /** false = planned bill not paid yet; excluded from real totals. */
+  is_paid: boolean;
+  /** User-marked "fizool" spending that was not really needed. */
+  is_wasteful: boolean;
   category: Pick<Category, "id" | "name" | "icon" | "color">;
   created_at: string;
 }

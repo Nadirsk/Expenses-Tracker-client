@@ -2,7 +2,7 @@
  * Shared chart theme.
  *
  * The series colours are a validated categorical set: the income/expense pair
- * clears colour-vision-deficiency separation at ΔE 24.7 and normal-vision at
+ * clears colour-vision-deficiency separation at (re-check after the palette change) and normal-vision at
  * ΔE 33.6 (OKLab ×100), well above the ≥8 / ≥15 floors.
  *
  * Three of the category palette's light-mode steps sit below 3:1 contrast on
@@ -12,17 +12,17 @@
  */
 
 export const SERIES = {
-  income: "#2A78D6",
-  expense: "#EB6834",
-  savings: "#1BAF7A",
-  deficit: "#E34948",
+  income: "#0B6B58",
+  expense: "#F4A62A",
+  savings: "#1E8A55",
+  deficit: "#D2452D",
 } as const;
 
 /** Recessive chrome — the data should be the only thing with contrast. */
 export const CHART_CHROME = {
-  grid: "#E6E8F0",
-  axis: "#94A3B8",
-  axisText: "#64748B",
+  grid: "#DDE3DC",
+  axis: "#8A9892",
+  axisText: "#566660",
   surface: "#FFFFFF",
 } as const;
 

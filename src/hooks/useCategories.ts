@@ -28,6 +28,7 @@ export function useCategories(filters: CategoryFilters = {}) {
 
 export interface CategoryPayload {
   name: string;
+  spending_type?: "need" | "want";
   icon?: string;
   color?: string;
 }

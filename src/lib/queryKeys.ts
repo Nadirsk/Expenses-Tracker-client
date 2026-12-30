@@ -47,6 +47,11 @@ export const queryKeys = {
     bestWorst: (year: number | "all") => ["analysis", "best-worst", year] as const,
   },
 
+  planning: {
+    all: ["planning"] as const,
+    month: (month: MonthKey) => ["planning", month] as const,
+  },
+
   reports: {
     all: ["reports"] as const,
     monthly: (month: MonthKey) => ["reports", "monthly", month] as const,
@@ -64,4 +69,5 @@ export const TRANSACTION_DEPENDENT_KEYS = [
   queryKeys.dashboard.all,
   queryKeys.analysis.all,
   queryKeys.reports.all,
+  queryKeys.planning.all,
 ] as const;

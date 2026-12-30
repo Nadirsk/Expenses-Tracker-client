@@ -5,7 +5,7 @@ import { PiggyBank, Plus, Sparkles } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { ErrorState } from "@/components/ui/States";
 import { StatCards } from "@/components/dashboard/StatCards";
-import { HealthBanner } from "@/components/dashboard/HealthBanner";
+import { GuidanceRail } from "@/components/dashboard/GuidanceRail";
 import { InsightsPanel } from "@/components/dashboard/InsightsPanel";
 import { RecentExpenses } from "@/components/dashboard/RecentExpenses";
 import { MonthlyComparisonTable } from "@/components/dashboard/MonthlyComparisonTable";
@@ -42,7 +42,7 @@ export default function DashboardPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-semibold text-ink">{formatMonthLabel(month)}</h1>
+        <h1 className="text-3xl font-semibold text-ink">{formatMonthLabel(month)}</h1>
         <p className="mt-0.5 text-sm text-ink-muted">Your household finances at a glance.</p>
       </div>
 
@@ -50,30 +50,38 @@ export default function DashboardPage() {
         <FirstRunPanel month={month} />
       ) : (
         <>
-          <StatCards
-            summary={summary}
-            previousMonth={data?.comparison.previous_month}
-            loading={isLoading}
-          />
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_21rem]">
+            <div className="contents lg:block lg:min-w-0 lg:space-y-5">
+              <div className="order-1 min-w-0">
+              <StatCards
+                summary={summary}
+                previousMonth={data?.comparison.previous_month}
+                health={data?.health}
+                loading={isLoading}
+              />
+              </div>
 
-          <HealthBanner health={data?.health} loading={isLoading} />
+              <div className="order-3 min-w-0 space-y-5 lg:order-none">
+              <IncomeExpenseChart data={data?.trend ?? []} loading={isLoading} />
 
-          <div className="grid gap-4 lg:grid-cols-2">
-            <IncomeExpenseChart data={data?.trend ?? []} loading={isLoading} />
-            <CategoryDonut
-              categories={data?.categories ?? []}
-              total={summary?.expense ?? 0}
-              loading={isLoading}
-            />
-          </div>
+              <div className="grid gap-4 xl:grid-cols-2">
+                <CategoryDonut
+                  categories={data?.categories ?? []}
+                  total={summary?.expense ?? 0}
+                  loading={isLoading}
+                />
+                <SavingsTrendChart data={data?.trend ?? []} loading={isLoading} />
+              </div>
 
-          <div className="grid gap-4 lg:grid-cols-2">
-            <SavingsTrendChart data={data?.trend ?? []} loading={isLoading} />
-            <RecentExpenses
-              expenses={data?.recent_expenses}
-              month={month}
-              loading={isLoading}
-            />
+              <RecentExpenses
+                expenses={data?.recent_expenses}
+                month={month}
+                loading={isLoading}
+              />
+              </div>
+            </div>
+
+            <GuidanceRail month={month} />
           </div>
 
           <InsightsPanel insights={data?.insights} loading={isLoading} />

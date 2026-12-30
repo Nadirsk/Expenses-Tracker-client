@@ -28,7 +28,7 @@ export function MonthSelector({ className }: { className?: string }) {
         <ChevronLeft className="size-4" aria-hidden="true" />
       </button>
 
-      <div className="min-w-[9.5rem] text-center">
+      <div className="min-w-[7.25rem] text-center sm:min-w-[9.5rem]">
         <p className="text-sm font-semibold text-ink" aria-live="polite">
           {formatMonthLabel(month)}
         </p>

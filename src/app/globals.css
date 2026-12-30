@@ -8,50 +8,61 @@
  * a change to this block and nothing else.
  */
 @theme {
-  /* Neutrals */
-  --color-canvas: #f6f7fb;
+  /* Neutrals: a pale sage ground so white cards lift without shadows */
+  --color-canvas: #edf0ea;
   --color-surface: #ffffff;
-  --color-surface-muted: #f8fafc;
-  --color-border: #e6e8f0;
-  --color-border-strong: #d5d9e6;
+  --color-surface-muted: #f5f7f3;
+  --color-border: #dde3dc;
+  --color-border-strong: #c8d0c6;
 
   /* Text */
-  --color-ink: #0f172a;
-  --color-ink-muted: #64748b;
-  --color-ink-subtle: #94a3b8;
+  --color-ink: #0f2420;
+  --color-ink-muted: #566660;
+  --color-ink-subtle: #8a9892;
 
-  /* Brand */
-  --color-brand: #4f46e5;
-  --color-brand-hover: #4338ca;
-  --color-brand-soft: #eef2ff;
-  --color-brand-ink: #3730a3;
+  /* Brand: deep household green */
+  --color-brand: #0b6b58;
+  --color-brand-hover: #095a4a;
+  --color-brand-soft: #e1f0ea;
+  --color-brand-ink: #07493c;
 
-  /* Financial semantics — money in / money out */
-  --color-positive: #059669;
-  --color-positive-soft: #ecfdf5;
-  --color-positive-ink: #065f46;
+  /* Sidebar and hero panels */
+  --color-forest: #0d2b25;
+  --color-forest-raised: #14403a;
+  --color-forest-ink: #d7e6e0;
 
-  --color-negative: #e11d48;
-  --color-negative-soft: #fff1f2;
-  --color-negative-ink: #9f1239;
+  /* The one warm accent: marigold. Used for savings and the main call to action. */
+  --color-marigold: #f4a62a;
+  --color-marigold-hover: #e8981a;
+  --color-marigold-ink: #3a2400;
 
-  --color-warning: #d97706;
-  --color-warning-soft: #fffbeb;
-  --color-warning-ink: #92400e;
+  /* Financial semantics: money in / money out */
+  --color-positive: #1e8a55;
+  --color-positive-soft: #e6f4ec;
+  --color-positive-ink: #115c37;
 
-  --color-info: #0284c7;
-  --color-info-soft: #f0f9ff;
-  --color-info-ink: #075985;
+  --color-negative: #d2452d;
+  --color-negative-soft: #fdeeea;
+  --color-negative-ink: #8e2a18;
+
+  --color-warning: #c77a0a;
+  --color-warning-soft: #fff3da;
+  --color-warning-ink: #7a4a06;
+
+  --color-info: #1f7a9c;
+  --color-info-soft: #e7f2f7;
+  --color-info-ink: #124f66;
 
   /* Typography */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-bricolage), var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
 
   /* Radii */
-  --radius-card: 0.875rem;
+  --radius-card: 1rem;
 
-  /* Elevation */
-  --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.04), 0 1px 3px 0 rgb(15 23 42 / 0.06);
-  --shadow-pop: 0 10px 32px -8px rgb(15 23 42 / 0.18);
+  /* Elevation: cards are flat; only floating layers cast a shadow */
+  --shadow-card: 0 1px 0 0 rgb(15 36 32 / 0.03);
+  --shadow-pop: 0 18px 40px -12px rgb(13 43 37 / 0.28);
 }
 
 @layer base {
@@ -66,6 +77,19 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+
+  h1 {
+    font-size: 1.625rem;
+    line-height: 1.15;
+    font-weight: 650;
+  }
+
   /* Visible, consistent focus for keyboard users on every interactive element. */
   :focus-visible {
     outline: 2px solid var(--color-brand);
@@ -76,6 +100,13 @@
   /* Tabular figures keep money columns aligned as values change. */
   .tabular {
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Big money figures use the display face. */
+  .figure {
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
   }
 
   /* Remove the spinner from number inputs — amounts are typed, not stepped. */
@@ -94,7 +125,7 @@
     background-image: linear-gradient(
       90deg,
       var(--color-surface-muted) 0%,
-      #eef1f6 50%,
+      #e9eee8 50%,
       var(--color-surface-muted) 100%
     );
     background-size: 200% 100%;

@@ -86,7 +86,7 @@ export default function CategoriesPage() {
     <div className="space-y-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-ink">Categories</h1>
+          <h1 className="text-3xl font-semibold text-ink">Categories</h1>
           <p className="mt-0.5 text-sm text-ink-muted">
             Organise your spending. Deactivate a category to hide it from new entries without
             losing its history.
